@@ -21,7 +21,7 @@ describe("user routes:", () => {
   });
   it('(POST /api/user/signup) with duplicate email should respond with "email already exists"', async () => {
     let newUser = { name: "ali", email: "ali@test.com", password: "123456" };
-     await testAgent.post("/api/user/signup").send(newUser);
+    await testAgent.post("/api/user/signup").send(newUser);
 
     let res = await testAgent.post("/api/user/signup").send(newUser);
     expect(res.status).toBe(400);
@@ -30,8 +30,8 @@ describe("user routes:", () => {
     it('(POST /api/user/login) should respond with token', async () => {
 
     let newUser = { name: "ali", email: "ali@test.com", password: "123456" };
-     await testAgent.post("/api/user/signup").send(newUser);
-     
+    await testAgent.post("/api/user/signup").send(newUser);
+    
     let res= await testAgent.post("/api/user/login").send(newUser);
         expect(res.status).toBe(200);
         expect(res.body.data.split(".")).toHaveSize(3)
@@ -45,6 +45,24 @@ describe("user routes:", () => {
     expect(res.status).toBe(200);
     expect(res.body.data._id).toBe(id);
     expect(res.body.data.email).toBe(resUserInDB.body.data.email);
+  });
+
+  //=========== Lab =============
+  
+  it("(GET /api/user/search) should respond with the correct user with the name requested", async () => {
+    let newUser = { name: "ali", email: "ali@test.com", password: "123456" };
+    await testAgent.post("/api/user/signup").send(newUser);
+
+    let res = await testAgent.get("/api/user/search?name=ali");
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe("ali");
+  });
+
+
+  it("(GET /api/user/search) with invalid name should respond with status 404 and the message", async () => {
+    let res = await testAgent.get("/api/user/search?name=unknown");
+    expect(res.status).toBe(404);
+    expect(res.body.message).toMatch(/There is no user with name:/i); 
   });
 
 });
